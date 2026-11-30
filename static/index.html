@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice Wholesaler</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#e0a100"><link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#faf6ea;--line:#e4dcc3;--ink:#1d2540;--mute:#6b6f85;--acc:#e0a100;--accInk:#1d1500;--card:#fffdf6;--bad:#b3261e;--ok:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141829;--line:#2b3250;--ink:#eef0f8;--mute:#9aa1bd;--card:#1b2036;--bad:#ff8a80;--ok:#6fd6a0}}
+:root[data-theme="dark"]{--bg:#141829;--line:#2b3250;--ink:#eef0f8;--mute:#9aa1bd;--card:#1b2036;--bad:#ff8a80;--ok:#6fd6a0}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans Devanagari",system-ui,sans-serif;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+header{padding:14px 18px 8px;display:flex;justify-content:space-between;align-items:center;background:var(--bg)}
+h1{font:700 20px Georgia,serif;margin:0}.lang{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:20px;padding:4px 12px;font:inherit;font-size:14px}
+main{flex:1;overflow:auto;padding:8px 18px 16px}section{display:none}section.on{display:block}
+.mic{display:block;margin:12px auto;width:120px;height:120px;border-radius:50%;border:4px solid var(--ink);background:var(--acc);color:var(--accInk);font-size:15px;font-weight:700}
+.mic.rec{animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 18px #e0a10044}}@media(prefers-reduced-motion:reduce){.mic.rec{animation:none;outline:4px dashed var(--ink)}}
+.hint{text-align:center;color:var(--mute);font-size:14px;min-height:42px}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.bub.app{border-left:4px solid var(--acc)}.bub b{font-size:13px;color:var(--mute);display:block}
+.q{border-left-color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.r{text-align:right}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:var(--card);border:1px solid var(--line);padding:10px;border-radius:10px}.kpi small{color:var(--mute);display:block}.kpi strong{font:700 20px Georgia,serif}
+.bad{color:var(--bad)}.ok{color:var(--ok)}h3{font:700 16px Georgia,serif;margin:16px 0 6px}
+.bar{height:10px;background:var(--acc);border-radius:5px}
+nav{display:flex;border-top:2px solid var(--ink);background:var(--card)}nav button{flex:1;padding:12px 0;border:0;background:none;color:var(--mute);font:inherit;font-size:14px}nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.row{display:flex;gap:6px;margin-top:8px}input{flex:1;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.row button{padding:9px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:5px 10px;font:inherit;font-size:13px}
+dialog{border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);width:min(92vw,420px)}dialog label{display:block;font-size:13px;color:var(--mute);margin-top:8px}dialog input,dialog select{width:100%}.eng{font-size:11px;color:var(--mute);margin-top:4px}.card button{margin:6px 6px 0 0;padding:6px 12px;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-size:14px}
+</style></head><body>
+<header><h1>Voice Wholesaler</h1><button class="lang" id="lang" aria-label="Switch speech language">हिं</button></header>
+<main>
+<section id="talk" class="on">
+ <button class="mic" id="mic" aria-label="Tap and speak">🎙 Bolo</button>
+ <div class="hint" id="hint">Tap the mic and speak. Say “briefing” for today’s summary.</div>
+ <div class="chips" id="chips"></div>
+ <div class="row"><input id="typed" placeholder="Mic not working? Type it here"><button id="send">Send</button></div>
+ <div id="log"></div>
+</section>
+<section id="khata"><h3>Khata — all entries</h3><div style="overflow-x:auto"><table id="ledger"></table></div></section>
+<section id="baaki"><h3>Who owes you</h3><table id="dues"></table><h3>You owe suppliers</h3><div id="pay"></div></section>
+<section id="ins"><div class="kpi" id="kpi"></div><h3>Profit by item</h3><div id="items"></div><h3>Spending</h3><div id="spend"></div><button class="row" style="padding:9px 14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;font:inherit" id="brief">🔊 Read briefing</button> <button class="row" style="padding:9px 14px;border:1px solid var(--bad);background:var(--card);color:var(--bad);border-radius:8px;font:inherit" id="reset">Start fresh (delete all data)</button></section>
+</main>
+<nav id="nav"><button data-t="talk" class="on">Bolo</button><button data-t="khata">Khata</button><button data-t="baaki">Baaki</button><button data-t="ins">Insights</button></nav>
+<dialog id="ed"><h3 id="edt" style="margin-top:0">Edit entry</h3>
+<label>Type<select id="e_type"><option>sale</option><option>purchase</option><option>payment_in</option><option>payment_out</option><option>expense</option></select></label>
+<label>Party<input id="e_party"></label><label>Item<input id="e_item"></label>
+<label>Quantity<input id="e_qty" type="number" step="any" inputmode="decimal"></label><label>Unit<input id="e_unit"></label>
+<label>Total amount ₹<input id="e_total" type="number" step="any" inputmode="decimal"></label><label>Amount received/paid now ₹ (0 = udhar)<input id="e_paid" type="number" step="any" inputmode="decimal"></label>
+<div class="row"><button id="e_save">Save</button><button id="e_cancel">Cancel</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+let sid='x';try{sid=localStorage.getItem('sid')||(localStorage.setItem('sid',Math.random().toString(36).slice(2)),localStorage.getItem('sid'))}catch(e){}
+const LG=[['unknown','Auto'],['hi-IN','हिं'],['en-IN','EN'],['od-IN','ଓଡ଼ି'],['mr-IN','मरा'],['ta-IN','தமி']];let li=0,CUR=[];
+const hint=t=>$('#hint').textContent=t;
+function bub(who,t,cls,tag){const d=document.createElement('div');d.className='bub '+(cls||'');d.innerHTML='<b>'+who+'</b>';d.append(document.createTextNode(t));if(tag){const g=document.createElement('div');g.className='eng';g.textContent=tag;d.append(g)}$('#log').prepend(d);return d}
+let A=new Audio();
+function say2(t){try{speechSynthesis.cancel();const L=LG[li][0]=='en-IN'?'en-IN':'hi-IN',u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();u.lang=L;u.voice=v.find(x=>x.lang==L)||v.find(x=>/^en/.test(x.lang))||null;speechSynthesis.speak(u)}catch(e){}}
+async function speak(t){try{const r=await api('/api/tts',{text:t,lang:LG[li][0]=='en-IN'?'en-IN':'hi-IN'});if(!r.audio)throw 0;A.src='data:audio/wav;base64,'+r.audio;await A.play()}catch(e){say2(t)}}
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
+function card(e){const d=bub('Saved ✓','', 'app card');const t=document.createElement('span');t.textContent=`${e.type.replace('_',' ')} · ${e.party||e.note||''} · ${e.qty?e.qty+' '+(e.unit||'')+' '+(e.item||''):''} · ${fmt(e.total)} (${e.total>e.paid?'udhar '+fmt(e.total-e.paid):'poora mila/diya'})`;d.append(t,document.createElement('br'));
+ const be=document.createElement('button');be.textContent='✎ Edit';be.onclick=()=>openEd(e);const bu=document.createElement('button');bu.textContent='↩ Undo';bu.onclick=async()=>{await api('/api/delete',{id:e.id});d.remove();refresh()};d.append(be,bu)}
+function handle(res,spoken){if(res.error){hint(res.error);bub('Error',res.error,'q');return}
+ if(spoken!==false&&res.transcript)bub('You',res.transcript);
+ bub('Voice Wholesaler',res.reply,'app'+(res.ask?' q':''),'via '+(res.engine||'rules')+(res.err?' — AI problem: '+res.err:''));speak(res.reply);
+ $('#chips').innerHTML='';hint(res.ask?'Answer by voice or tap an option':'Tap the mic and speak.');
+ (res.opts||[]).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>send(o);$('#chips').append(b)});
+ if(res.entry)card(res.entry);if(res.manual)openEd({...res.draft,id:null});if(res.changed)refresh()}
+async function send(t){if(!t.trim())return;bub('You',t);handle(await api('/api/say',{sid,text:t}),false)}
+let mr,chunks=[],stream,timer;
+$('#mic').onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();return}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true,autoGainControl:true,channelCount:1}})}catch(e){hint('Microphone blocked or needs HTTPS. Allow mic, or type below.');return}
+ mr=new MediaRecorder(stream);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);
+ mr.onstop=async()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');hint('Samajh raha hoon…');
+  const fd=new FormData();fd.append('audio',new Blob(chunks,{type:'audio/webm'}),'a.webm');fd.append('sid',sid);fd.append('lang',LG[li][0]);
+  try{handle(await (await fetch('/api/voice',{method:'POST',body:fd})).json())}catch(e){hint('Network error. Check connection.')}};
+ mr.start();$('#mic').classList.add('rec');hint('Listening… tap again to stop');timer=setTimeout(()=>mr.state=='recording'&&mr.stop(),15000)};
+$('#send').onclick=()=>{send($('#typed').value);$('#typed').value=''};$('#brief').onclick=()=>send('briefing');
+$('#reset').onclick=async()=>{if(confirm('Delete ALL entries including demo data?')){await api('/api/reset',{});$('#log').innerHTML='';refresh()}};
+$('#lang').onclick=e=>{li=(li+1)%LG.length;e.target.textContent=LG[li][1];hint(li==2?'English mode: speak English only.':li==0?'Auto language: Hindi/English/Odia mixed is fine.':'Tap the mic and speak.')};$('#lang').textContent=LG[0][1];
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b==e.target));refresh()};
+let EID=null;const F=['type','party','item','qty','unit','total','paid'];
+function openEd(e){EID=e.id;F.forEach(k=>$('#e_'+k).value=e[k]??'');$('#edt').textContent=e.id?'Edit entry':'Fill entry';$('#ed').showModal()}
+$('#e_cancel').onclick=()=>$('#ed').close();
+$('#e_save').onclick=async()=>{const f={};F.forEach(k=>f[k]=$('#e_'+k).value);const r=await api('/api/edit',{id:EID,f});$('#ed').close();if(r.ok){bub('Voice Wholesaler','Entry save ho gayi.','app');refresh()}else bub('Error',r.error||'Could not save','q')};
+async function del(id){if(confirm('Delete this entry?')){await api('/api/delete',{id});refresh()}}
+function editRow(id){const t=CUR.find(x=>x.id==id);if(t)openEd(t)}
+async function refresh(){const S=await (await fetch('/api/state')).json(),s=S.sum;CUR=S.tx;
+ $('#ledger').innerHTML='<tr><th>Date</th><th>Entry</th><th class=r>₹</th></tr>'+S.tx.map(t=>`<tr><td>${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</td><td>${esc(t.type.replace('_',' '))} ${esc(t.party||t.note||'')}<br><small>${t.qty?esc(t.qty+' '+(t.unit||'')+' '+t.item):''}</small>${t.raw?`<br><small style="color:var(--mute)">“${esc(t.raw)}”</small>`:''}</td><td class=r>${fmt(t.total)}${t.total>t.paid?`<br><small class=bad>udhar ${fmt(t.total-t.paid)}</small>`:''}<br><button onclick="editRow(${t.id})" style="border:0;background:none;font-size:16px" aria-label="Edit entry">✎</button><button onclick="del(${t.id})" style="border:0;background:none;font-size:16px" aria-label="Delete entry">🗑</button></td></tr>`).join('');
+ $('#dues').innerHTML=S.dues.length?'<tr><th>Party</th><th class=r>Due</th><th class=r>Days</th><th></th></tr>'+S.dues.map(x=>`<tr><td>${esc(x.party)}</td><td class=r>${fmt(x.due)}</td><td class="r ${x.overdue?'bad':''}">${x.days}${x.overdue?' overdue':''}</td><td><a href="https://wa.me/?text=${encodeURIComponent(x.msg)}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join(''):'<tr><td>No pending payments.</td></tr>';
+ $('#pay').textContent=fmt(s.payable);
+ $('#kpi').innerHTML=[['Revenue',fmt(s.revenue)],['Net profit',fmt(s.net_profit)],['Gross margin',s['margin_%']+'%'],['Cash balance',fmt(s.cash_balance)]].map(([a,b])=>`<div><small>${a}</small><strong class="${b.includes('-')?'bad':''}">${b}</strong></div>`).join('');
+ const mx=Math.max(...S.items.map(i=>i.profit),1);$('#items').innerHTML=S.items.map(i=>`<div>${esc(i.item)} — ${fmt(i.profit)} (${i['margin_%']}%) ${i.flag?`<b class=bad>⚠ ${i.flag}</b>`:''}<div class=bar style="width:${Math.max(i.profit/mx*100,2)}%"></div></div>`).join('');
+ const sm=Math.max(...s.spend.map(x=>x.amt),1);$('#spend').innerHTML=s.spend.map(x=>`<div>${esc(x.cat)} — ${fmt(x.amt)}<div class=bar style="width:${x.amt/sm*100}%"></div></div>`).join('')||'No expenses yet.'}
+['Sharma Traders ko 10 carton puja oil becha 500 rate udhar','sold 50 detergent to Raj Traders at 100 each cash','Verma Agencies se 20 carton soap kharida 8000','Gupta Store ka kitna baaki hai','aaj ka profit kitna hai','last entry hata do'].forEach(t=>{const b=document.createElement('button');b.textContent=t.length>34?t.slice(0,32)+'…':t;b.onclick=()=>send(t);$('#chips').append(b)});
+refresh();setInterval(()=>{if(!document.hidden)refresh()},8000);
+fetch('/api/health').then(r=>r.json()).then(j=>{if(!j.sarvam)hint('Server has no SARVAM_API_KEY yet: typing works, mic needs the key.')});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,31 @@
+
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing and temporary files
+.pytest_cache/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+
+.venv*/

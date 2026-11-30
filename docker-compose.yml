@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:            # all optional - the app starts and works without any of them
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      UPI_ID: ${UPI_ID:-}
+      DEMO: ${DEMO:-1}
+    volumes: ["vw-data:/data"]
+volumes:
+  vw-data:
